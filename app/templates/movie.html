@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if movie %}
+<section class="details-hero">
+  <div class="details-poster" style="background-image:url('{{ movie.poster_url }}')"></div>
+  <div class="details-info">
+    <div class="meta"><span>{{ movie.year }}</span><span>{{ movie.runtime }} min</span><span>Reż. {{ movie.director }}</span></div>
+    <h1>{{ movie.title }}</h1>
+    <div class="big-rating">⭐ {{ movie.rating }} / 10</div>
+    <div class="tags">{% for g in movie.genre.split('|') %}<span>{{ g }}</span>{% endfor %}</div>
+    <p>{{ movie.description }}</p>
+    <div class="details-actions">
+      <a class="btn primary" target="_blank" href="{{ movie.trailer_url }}">▶ Obejrzyj trailer</a>
+      <form method="post" action="{{ url_for('main.toggle_favorite', movie_id=movie.id) }}"><button class="btn secondary">{% if favorite %}♥ Usuń z ulubionych{% else %}♡ Dodaj do ulubionych{% endif %}</button></form>
+    </div>
+    <form class="rating-form" method="post" action="{{ url_for('main.rate_movie', movie_id=movie.id) }}">
+      <label>Twoja ocena:</label>
+      <select name="rating">{% for i in range(1,6) %}<option value="{{i}}" {% if user_rating == i %}selected{% endif %}>{{i}} ⭐</option>{% endfor %}</select>
+      <button>Zapisz ocenę</button>
+      {% if user_rating %}<span class="your-rating">Aktualnie: {{ user_rating }} ⭐</span>{% endif %}
+    </form>
+  </div>
+</section>
+<h2>Podobne filmy</h2>
+<div class="movie-grid small-grid">
+{% for m in similar %}
+  <article class="movie-card"><a href="{{ url_for('main.movie_details', movie_id=m.id) }}" class="poster" style="background-image:url('{{ m.poster_url }}')"><span class="rating-badge">⭐ {{ m.rating }}</span></a><div class="movie-content"><h3>{{m.title}}</h3><p>{{m.description[:80]}}...</p><a class="details-btn" href="{{ url_for('main.movie_details', movie_id=m.id) }}">Szczegóły</a></div></article>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

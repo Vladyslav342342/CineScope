@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movie Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="brand" href="{{ url_for('main.index') }}">🎬 Movie<span>Recommender</span></a>
+    <div class="nav-links">
+        <a href="{{ url_for('main.index') }}">Filmy</a>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('recommendations.recommendations') }}">Rekomendacje</a>
+            <a href="{{ url_for('main.profile') }}">Profil</a>
+            <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Logowanie</a>
+            <a href="{{ url_for('auth.register') }}" class="nav-cta">Rejestracja</a>
+        {% endif %}
+    </div>
+</nav>
+<main class="container">
+    {% with messages = get_flashed_messages() %}{% if messages %}{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

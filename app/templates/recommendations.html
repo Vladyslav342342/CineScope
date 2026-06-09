@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-title"><h1>Rekomendacje dla Ciebie</h1><p>Filmy dobrane metodą Content-Based Filtering na podstawie Twoich ocen.</p></div>
+<div class="movie-grid">
+{% for movie in movies %}
+  <article class="movie-card">
+    <a href="{{ url_for('main.movie_details', movie_id=movie.id) }}" class="poster" style="background-image:url('{{ movie.poster_url }}')"><span class="rating-badge">⭐ {{ movie.rating }}</span></a>
+    <div class="movie-content"><div class="meta"><span>{{ movie.year }}</span><span>{{ movie.runtime }} min</span></div><h3>{{ movie.title }}</h3><p>{{ movie.description[:105] }}...</p><div class="tags">{% for g in movie.genre.split('|')[:3] %}<span>{{ g }}</span>{% endfor %}</div><a class="details-btn" href="{{ url_for('main.movie_details', movie_id=movie.id) }}">Szczegóły</a></div>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

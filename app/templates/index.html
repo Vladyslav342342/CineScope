@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Projekt dyplomowy • Content-Based Filtering</span>
+    <h1>Inteligentne rekomendacje filmów</h1>
+    <p>Przeglądaj katalog, oceniaj filmy i otrzymuj spersonalizowane propozycje na podstawie preferencji użytkownika.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('recommendations.recommendations') }}" class="btn primary">Zobacz rekomendacje</a>
+      <a href="#catalog" class="btn secondary">Przeglądaj katalog</a>
+    </div>
+  </div>
+</section>
+
+<form class="filter-panel" method="get" id="catalog">
+    <input name="search" placeholder="Szukaj filmu, opisu lub reżysera..." value="{{ search or '' }}">
+    <select name="genre">
+        <option value="">Wszystkie gatunki</option>
+        {% for genre in genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}
+    </select>
+    <button>Filtruj</button>
+</form>
+<div class="catalog-head"><h2>Katalog filmów</h2><p>{{ total }} filmów w bazie</p></div>
+<div class="movie-grid">
+{% for movie in movies %}
+  <article class="movie-card">
+    <a href="{{ url_for('main.movie_details', movie_id=movie.id) }}" class="poster" style="background-image:url('{{ movie.poster_url }}')">
+      <span class="rating-badge">⭐ {{ movie.rating }}</span>
+    </a>
+    <div class="movie-content">
+      <div class="meta"><span>{{ movie.year }}</span><span>{{ movie.runtime }} min</span></div>
+      <h3>{{ movie.title }}</h3>
+      <p>{{ movie.description[:105] }}...</p>
+      <div class="tags">{% for g in movie.genre.split('|')[:3] %}<span>{{ g }}</span>{% endfor %}</div>
+      <a class="details-btn" href="{{ url_for('main.movie_details', movie_id=movie.id) }}">Szczegóły</a>
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% if pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}<a href="?search={{search}}&genre={{selected_genre}}&page={{page-1}}">← Poprzednia</a>{% endif %}
+  <span>Strona {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="?search={{search}}&genre={{selected_genre}}&page={{page+1}}">Następna →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
