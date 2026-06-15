@@ -4,3 +4,4 @@ scikit-learn
 numpy
 requests
 Werkzeug==3.0.3
+openai

@@ -1,8 +1,69 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="page-title"><h1>Profil użytkownika</h1><p>Twoje oceny i ulubione filmy.</p></div>
-<h2>Ocenione filmy</h2>
-<div class="profile-list">{% for r in ratings %}<a href="{{ url_for('main.movie_details', movie_id=r.id) }}"><img src="{{r.poster_url}}"><span>{{r.title}}</span><b>{{r.rating}} ⭐</b></a>{% else %}<p>Brak ocen.</p>{% endfor %}</div>
-<h2>Ulubione</h2>
-<div class="movie-grid small-grid">{% for movie in favorites %}<article class="movie-card"><a href="{{ url_for('main.movie_details', movie_id=movie.id) }}" class="poster" style="background-image:url('{{ movie.poster_url }}')"></a><div class="movie-content"><h3>{{movie.title}}</h3><a class="details-btn" href="{{ url_for('main.movie_details', movie_id=movie.id) }}">Szczegóły</a></div></article>{% else %}<p>Brak ulubionych filmów.</p>{% endfor %}</div>
+
+<div class="profile-container">
+
+    <div class="profile-card">
+        <img src="https://i.pravatar.cc/200?u={{ user.username }}" class="avatar">
+
+        <h2>{{ user.username }}</h2>
+        <p class="subtitle">Movie Enthusiast 🎬</p>
+
+        <div class="profile-stats">
+            <div class="stat-box">
+                <h3>{{ ratings_count }}</h3>
+                <span>Ratings</span>
+            </div>
+
+            <div class="stat-box">
+                <h3>{{ favorites_count }}</h3>
+                <span>Favorites</span>
+            </div>
+
+            <div class="stat-box">
+                <h3>{{ favorite_genre }}</h3>
+                <span>Top Genre</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-movies">
+        <h3>🕒 Recently Rated Movies</h3>
+
+        {% if recent_movies %}
+            {% for movie in recent_movies %}
+            <div class="movie-row">
+                <div class="movie-row-left">
+                    <img src="{{ movie.poster_url }}" class="mini-poster">
+                    <span>{{ movie.title }}</span>
+                </div>
+                <span>⭐ {{ movie.rating }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No ratings yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="recent-movies">
+        <h3>❤️ Favorite Movies</h3>
+
+        {% if favorites %}
+            {% for movie in favorites[:5] %}
+            <div class="movie-row">
+                <div class="movie-row-left">
+                    <img src="{{ movie.poster_url }}" class="mini-poster">
+                    <span>{{ movie.title }}</span>
+                </div>
+                <a href="{{ url_for('main.movie_details', movie_id=movie.id) }}">Open</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No favorite movies yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
 {% endblock %}

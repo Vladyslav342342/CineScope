@@ -13,6 +13,7 @@
         <a href="{{ url_for('main.index') }}">Filmy</a>
         {% if session.get('user_id') %}
             <a href="{{ url_for('recommendations.recommendations') }}">Rekomendacje</a>
+            <a href="{{ url_for('chat.chat') }}">AI Assistant</a>
             <a href="{{ url_for('main.profile') }}">Profil</a>
             <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
         {% else %}

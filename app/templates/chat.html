@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="chat-page">
+
+    <div class="chat-card">
+        <h1>AI Movie Assistant </h1>
+        <p>Opisz, jaki film chcesz obejrzeć, a system zaproponuje najlepsze rekomendacje.</p>
+
+        <form method="post" class="chat-form">
+            <input 
+                type="text" 
+                name="message" 
+                placeholder="Np. Chcę film sci-fi o kosmosie..." 
+                required
+            >
+            <button type="submit">Wyślij</button>
+        </form>
+    </div>
+
+    {% if answer %}
+<div class="ai-response">
+
+    <div class="ai-header">
+         <h2>AI</h2> Recommendation
+    </div>
+
+    <div class="ai-message">
+        {{ answer|replace('\n', '<br>')|safe }}
+    </div>
+
+    <div class="chat-movie-grid">
+
+<div class="chat-movie-grid">
+    {% for movie in movies %}
+    <div class="chat-movie-card">
+        <img src="{{ movie.poster_url }}" class="chat-poster">
+
+        <div class="chat-movie-info">
+            <h3>{{ movie.title }}</h3>
+            <p>{{ movie.year }} • ⭐ {{ movie.rating }}</p>
+            <p>{{ movie.description[:120] }}...</p>
+
+            <a href="{{ url_for('main.movie_details', movie_id=movie.id) }}">
+                Szczegóły
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+    </div>
+    {% endif %}
+</div>
+
+</div>
+
+{% endblock %}

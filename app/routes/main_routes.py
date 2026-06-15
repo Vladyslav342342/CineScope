@@ -77,8 +77,52 @@ def toggle_favorite(movie_id):
 def profile():
     if not session.get('user_id'):
         return redirect(url_for('auth.login'))
+
     conn = get_db()
-    ratings = conn.execute('''SELECT movies.title, movies.poster_url, ratings.rating, movies.id FROM ratings JOIN movies ON movies.id=ratings.movie_id WHERE ratings.user_id=? ORDER BY ratings.id DESC''', (session['user_id'],)).fetchall()
-    favorites = conn.execute('''SELECT movies.* FROM favorites JOIN movies ON movies.id=favorites.movie_id WHERE favorites.user_id=? ORDER BY favorites.id DESC''', (session['user_id'],)).fetchall()
+
+    user = conn.execute(
+        'SELECT * FROM users WHERE id=?',
+        (session['user_id'],)
+    ).fetchone()
+
+    ratings = conn.execute('''
+        SELECT movies.title, movies.poster_url, movies.genre, ratings.rating, movies.id
+        FROM ratings
+        JOIN movies ON movies.id = ratings.movie_id
+        WHERE ratings.user_id=?
+        ORDER BY ratings.id DESC
+    ''', (session['user_id'],)).fetchall()
+
+    favorites = conn.execute('''
+        SELECT movies.*
+        FROM favorites
+        JOIN movies ON movies.id = favorites.movie_id
+        WHERE favorites.user_id=?
+        ORDER BY favorites.id DESC
+    ''', (session['user_id'],)).fetchall()
+
+    ratings_count = len(ratings)
+    favorites_count = len(favorites)
+
+    genre_counter = {}
+    for movie in ratings:
+        for genre in movie['genre'].split('|'):
+            genre = genre.strip()
+            genre_counter[genre] = genre_counter.get(genre, 0) + 1
+
+    favorite_genre = max(genre_counter, key=genre_counter.get) if genre_counter else "Brak danych"
+
+    recent_movies = ratings[:5]
+
     conn.close()
-    return render_template('profile.html', ratings=ratings, favorites=favorites)
+
+    return render_template(
+        'profile.html',
+        user=user,
+        ratings=ratings,
+        favorites=favorites,
+        ratings_count=ratings_count,
+        favorites_count=favorites_count,
+        favorite_genre=favorite_genre,
+        recent_movies=recent_movies
+    )
