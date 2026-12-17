@@ -1,432 +1,216 @@
-# \# CineScope — Movie Recommender System
+# CineScope — Movie Recommender System
 
-# 
+**Version 8.0**
 
-# \*\*Version 8.0\*\*
+University engineering diploma project.
 
-# 
+**Project title:** Projekt i implementacja aplikacji webowej do rekomendacji filmów z wykorzystaniem Content-Based Filtering.
 
-# University engineering diploma project.
+**Author:** Vladyslav Hrytsai
 
-# 
+## About the project
 
-# \*\*Project title:\*\* Projekt i implementacja aplikacji webowej do rekomendacji filmów z wykorzystaniem Content-Based Filtering.
+CineScope is a web application designed to help users discover movies, TV series, animation and anime through personalized recommendations, advanced catalogue filtering and artificial intelligence.
 
-# 
+## Main features
 
-# \*\*Author:\*\* Vladyslav Hrytsai
+- Movies, TV series, animation and anime catalogues.
+- Personalized content-based recommendations.
+- Search, genre filters, release year filters and sorting.
+- User registration and authentication.
+- Personal ratings, favourites and viewing history.
+- Movie descriptions, posters, trailers and additional information.
+- AI-powered movie identification using Google Gemini.
+- AI discussions about movies.
+- Community discussion rooms with spoiler protection.
+- Customizable interface, themes and accent colours.
+- English, Polish, German and Ukrainian localization.
+- Incremental catalogue expansion using TMDB API.
 
-# 
+## Technologies
 
-# \## About the project
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| Flask | Web application framework |
+| SQLite | Database |
+| HTML | Website structure |
+| CSS | Interface design |
+| JavaScript | Interactive functionality |
+| Pandas | Data processing |
+| TF-IDF | Text feature extraction |
+| Cosine Similarity | Content similarity calculation |
+| TMDB API | Movie metadata and catalogue |
+| Google Gemini API | Artificial intelligence |
+| Git & GitHub | Version control |
 
-# 
+## Recommendation system
 
-# CineScope is a web application designed to help users discover movies, TV series, animation and anime through personalized recommendations, advanced catalogue filtering and artificial intelligence.
+The application uses Content-Based Filtering to recommend similar titles based on their characteristics.
 
-# 
+The recommendation process includes:
 
-# \## Main features
+1. Processing movie descriptions and genres.
+2. Converting textual information into numerical vectors using TF-IDF.
+3. Calculating similarity using Cosine Similarity.
+4. Selecting and displaying relevant recommendations.
 
-# 
+The local recommendation system does not require a Gemini API key.
 
-# \- Movies, TV series, animation and anime catalogues.
+## Installation and setup
 
-# \- Personalized content-based recommendations.
+### 1. Clone the repository
 
-# \- Search, genre filters, release year filters and sorting.
+```bash
+git clone https://github.com/Vladyslav342342/CineScope.git
+cd CineScope
+```
 
-# \- User registration and authentication.
+### 2. Install dependencies
 
-# \- Personal ratings, favourites and viewing history.
+Python must be installed on your computer.
 
-# \- Movie descriptions, posters, trailers and additional information.
+```bash
+python -m pip install -r requirements.txt
+```
 
-# \- AI-powered movie identification using Google Gemini.
+### 3. Obtain your own API keys
 
-# \- AI discussions about movies.
+For security reasons, personal API keys are not included in this repository.
 
-# \- Community discussion rooms with spoiler protection.
+To enable all external features, obtain your own API credentials:
 
-# \- Customizable interface, themes and accent colours.
+- TMDB API: https://www.themoviedb.org/settings/api
+- Google Gemini API: https://aistudio.google.com/apikey
 
-# \- English, Polish, German and Ukrainian localization.
+TMDB is used for movie information, posters, translations and catalogue expansion.
 
-# \- Incremental catalogue expansion using TMDB API.
+Google Gemini is used for AI-powered movie identification and discussions.
 
-# 
+### 4. Configure environment variables
 
-# \## Technologies
+Create a file named `.env` in the main project directory, next to `run.py`.
 
-# 
+Add your personal API keys:
 
-# | Technology | Purpose |
+```env
+TMDB_API_KEY=YOUR_TMDB_API_KEY
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+```
 
-# |---|---|
+Replace the placeholder values with your actual API keys.
 
-# | Python | Backend development |
+Never publish your `.env` file or share your private API credentials.
 
-# | Flask | Web application framework |
+### 5. Start the application
 
-# | SQLite | Database |
+```bash
+python run.py
+```
 
-# | HTML | Website structure |
+Open the following address in your browser:
 
-# | CSS | Interface design |
+http://127.0.0.1:5000
 
-# | JavaScript | Interactive functionality |
+Create a new user account to access personalized features.
 
-# | Pandas | Data processing |
+## Movie catalogue
 
-# | TF-IDF | Text feature extraction |
+The application includes an initial dataset of approximately 250 movies.
 
-# | Cosine Similarity | Content similarity calculation |
+The development version contains approximately 9,758 catalogue entries. The original development database is not included in this repository for privacy reasons.
 
-# | TMDB API | Movie metadata and catalogue |
+To expand your local catalogue, open another terminal in the project directory.
 
-# | Google Gemini API | Artificial intelligence |
+### Basic import
 
-# | Git \& GitHub | Version control |
+```bash
+python import_tmdb.py --pages 30
+```
 
-# 
+### Extended import
 
-# \## Recommendation system
+```bash
+python import_tmdb.py --pages 100
+```
 
-# 
+### Full available catalogue import
 
-# The application uses Content-Based Filtering to recommend similar titles based on their characteristics.
+```bash
+python import_tmdb.py --all
+```
 
-# 
+### Import only movies
 
-# The recommendation process includes:
+```bash
+python import_tmdb.py --all --type movie
+```
 
-# 
+### Import only TV series
 
-# 1\. Processing movie descriptions and genres.
+```bash
+python import_tmdb.py --all --type tv
+```
 
-# 2\. Converting textual information into numerical vectors using TF-IDF.
+The number of imported titles depends on available TMDB data. Full catalogue imports may require significant time.
 
-# 3\. Calculating similarity using Cosine Similarity.
+Existing records are preserved during incremental imports.
 
-# 4\. Selecting and displaying relevant recommendations.
+## Database and privacy
 
-# 
+The application uses SQLite to store:
 
-# The local recommendation system does not require a Gemini API key.
+- Movie and TV catalogue.
+- User accounts.
+- Ratings and favourites.
+- Viewing history.
+- User preferences.
+- Community messages.
+- AI conversation history.
 
-# 
+The local database is created when required.
 
-# \## Installation and setup
+Personal databases, API keys and private configuration files are excluded from this repository.
 
-# 
+Do not delete an existing database if you want to preserve your accounts, ratings and imported catalogue.
 
-# \### 1. Clone the repository
+## Testing
 
-# 
+Run automated tests using:
 
-# ```bash
+```bash
+python -m unittest discover -s tests -v
+```
 
-# git clone https://github.com/Vladyslav342342/CineScope.git
+The test suite covers core application functionality, including authentication, recommendations, catalogue filtering, localization and community features.
 
-# cd CineScope
+Live external API functionality requires valid personal API credentials.
 
-# ```
+## Limitations
 
-# 
+- External features depend on TMDB and Gemini availability and API limits.
+- Some titles may have incomplete metadata or missing translations.
+- Recommendation accuracy has not yet been formally evaluated.
+- The application does not provide copyrighted commercial movie files.
+- The project is intended primarily for educational purposes and local demonstration.
 
-# \### 2. Install dependencies
+## TMDB attribution
 
-# 
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-# Python must be installed on your computer.
+- TMDB: https://www.themoviedb.org/
+- TMDB documentation: https://developer.themoviedb.org/docs/getting-started
 
-# 
+## Author
 
-# ```bash
+**Vladyslav Hrytsai**
 
-# python -m pip install -r requirements.txt
+Collegium Da Vinci — Informatyka
 
-# ```
+Engineering diploma project, 2026.
 
-# 
+GitHub: https://github.com/Vladyslav342342
 
-# \### 3. Obtain your own API keys
+---
 
-# 
-
-# For security reasons, personal API keys are not included in this repository.
-
-# 
-
-# To enable all external features, obtain your own API credentials:
-
-# 
-
-# \- TMDB API: https://www.themoviedb.org/settings/api
-
-# \- Google Gemini API: https://aistudio.google.com/apikey
-
-# 
-
-# TMDB is used for movie information, posters, translations and catalogue expansion.
-
-# 
-
-# Google Gemini is used for AI-powered movie identification and discussions.
-
-# 
-
-# \### 4. Configure environment variables
-
-# 
-
-# Create a file named `.env` in the main project directory, next to `run.py`.
-
-# 
-
-# Add your personal API keys:
-
-# 
-
-# ```env
-
-# TMDB\_API\_KEY=YOUR\_TMDB\_API\_KEY
-
-# GEMINI\_API\_KEY=YOUR\_GEMINI\_API\_KEY
-
-# ```
-
-# 
-
-# Replace the placeholder values with your actual API keys.
-
-# 
-
-# Never publish your `.env` file or share your private API credentials.
-
-# 
-
-# \### 5. Start the application
-
-# 
-
-# ```bash
-
-# python run.py
-
-# ```
-
-# 
-
-# Open the following address in your browser:
-
-# 
-
-# http://127.0.0.1:5000
-
-# 
-
-# Create a new user account to access personalized features.
-
-# 
-
-# \## Movie catalogue
-
-# 
-
-# The application includes an initial dataset of approximately 250 movies.
-
-# 
-
-# The development version contains approximately 9,758 catalogue entries. The original development database is not included in this repository for privacy reasons.
-
-# 
-
-# To expand your local catalogue, open another terminal in the project directory.
-
-# 
-
-# \### Basic import
-
-# 
-
-# ```bash
-
-# python import\_tmdb.py --pages 30
-
-# ```
-
-# 
-
-# \### Extended import
-
-# 
-
-# ```bash
-
-# python import\_tmdb.py --pages 100
-
-# ```
-
-# 
-
-# \### Full available catalogue import
-
-# 
-
-# ```bash
-
-# python import\_tmdb.py --all
-
-# ```
-
-# 
-
-# \### Import only movies
-
-# 
-
-# ```bash
-
-# python import\_tmdb.py --all --type movie
-
-# ```
-
-# 
-
-# \### Import only TV series
-
-# 
-
-# ```bash
-
-# python import\_tmdb.py --all --type tv
-
-# ```
-
-# 
-
-# The number of imported titles depends on available TMDB data. Full catalogue imports may require significant time.
-
-# 
-
-# Existing records are preserved during incremental imports.
-
-# 
-
-# \## Database and privacy
-
-# 
-
-# The application uses SQLite to store:
-
-# 
-
-# \- Movie and TV catalogue.
-
-# \- User accounts.
-
-# \- Ratings and favourites.
-
-# \- Viewing history.
-
-# \- User preferences.
-
-# \- Community messages.
-
-# \- AI conversation history.
-
-# 
-
-# The local database is created when required.
-
-# 
-
-# Personal databases, API keys and private configuration files are excluded from this repository.
-
-# 
-
-# Do not delete an existing database if you want to preserve your accounts, ratings and imported catalogue.
-
-# 
-
-# \## Testing
-
-# 
-
-# Run automated tests using:
-
-# 
-
-# ```bash
-
-# python -m unittest discover -s tests -v
-
-# ```
-
-# 
-
-# The test suite covers core application functionality, including authentication, recommendations, catalogue filtering, localization and community features.
-
-# 
-
-# Live external API functionality requires valid personal API credentials.
-
-# 
-
-# \## Limitations
-
-# 
-
-# \- External features depend on TMDB and Gemini availability and API limits.
-
-# \- Some titles may have incomplete metadata or missing translations.
-
-# \- Recommendation accuracy has not yet been formally evaluated.
-
-# \- The application does not provide copyrighted commercial movie files.
-
-# \- The project is intended primarily for educational purposes and local demonstration.
-
-# 
-
-# \## TMDB attribution
-
-# 
-
-# This product uses the TMDB API but is not endorsed or certified by TMDB.
-
-# 
-
-# \- TMDB: https://www.themoviedb.org/
-
-# \- TMDB documentation: https://developer.themoviedb.org/docs/getting-started
-
-# 
-
-# \## Author
-
-# 
-
-# \*\*Vladyslav Hrytsai\*\*
-
-# 
-
-# Collegium Da Vinci — Informatyka
-
-# 
-
-# Engineering diploma project, 2026.
-
-# 
-
-# GitHub: https://github.com/Vladyslav342342
-
-# 
-
-# \---
-
-# 
-
-# CineScope © 2026 — Educational project.
-
+CineScope © 2026 — Educational project.
