@@ -1,1 +1,11 @@
-{% extends 'base.html' %}{% from '_cards.html' import cards with context %}{% block content %}<header class="page-heading"><h1>{{t('personal')}}</h1><p>{{t('personal_text')}}</p></header>{{cards(movies,t,genre_label)}}{% endblock %}
+{% extends 'base.html' %}
+{% from '_cards.html' import cards with context %}
+{% block content %}
+<header class="page-heading">
+  <h1>{{ t('personal' if count else 'rec_start') }}</h1>
+  <p>{{ t('personal_text' if count else 'rec_tip') }}</p>
+  {% if count %}<strong class="rec-count">{{ t('rec_count') }} · {{ count }}</strong>{% endif %}
+  <a class="ghost" href="{{url_for('main.index')}}#catalog">{{ t('catalog') }} →</a>
+</header>
+{{ cards(movies,t,genre_label) }}
+{% endblock %}

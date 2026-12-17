@@ -7,25 +7,83 @@ from app.models.database import get_db,fts_available
 
 def document(row):
     return ((row['genre'] or '').replace('|',' ')+' ')*4+(row['title'] or '')+' '+(row['description'] or '')+' '+(row['director'] or '')
-def recommend_for_user(uid,limit=24):
+from functools import lru_cache
+
+# Cache only public metadata; never cache user profiles or ratings.
+@lru_cache(maxsize=1)
+def _features(records):
+    parts = []
+    for column, weight in enumerate((.32, .35, .23, .10)):
+        texts = [row[column] or '' for row in records]
+        if column == 2:
+            texts = [s.lower().replace(' ', '_').replace('|', ' ') for s in texts]
+        if column == 3:
+            texts = ['' if s.lower() in ('unknown','n/a','none') else s for s in texts]
+        vectorizer = TfidfVectorizer(
+            stop_words='english' if column == 1 else None,
+            ngram_range=(1, 2) if column < 2 else (1, 1),
+            max_features=60000, dtype=np.float32)
+        try:
+            parts.append((weight, vectorizer.fit_transform(texts)))
+        except ValueError as exc:
+            if 'empty vocabulary' not in str(exc):
+                raise
+    return parts
+
+def recommendations(uid, limit=24):
     with get_db() as conn:
-        liked=conn.execute('''SELECT DISTINCT movies.* FROM movies WHERE id IN (SELECT movie_id FROM ratings WHERE user_id=? AND rating>=4 UNION SELECT movie_id FROM favorites WHERE user_id=?) LIMIT 100''',(uid,uid)).fetchall()
-        excluded={r[0] for r in conn.execute('SELECT movie_id FROM ratings WHERE user_id=? UNION SELECT movie_id FROM favorites WHERE user_id=?',(uid,uid))}
-        if not liked:
-            return [r for r in conn.execute('SELECT * FROM movies ORDER BY popularity DESC,rating DESC LIMIT 200') if r['id'] not in excluded][:limit]
-        genres=list({g for m in liked for g in (m['genre'] or '').split('|') if g})
-        if genres:
-            q=','.join('?'*len(genres))
-            candidates=conn.execute(f'''SELECT movies.* FROM movies JOIN movie_genres ON movies.id=movie_genres.movie_id WHERE movie_genres.genre IN ({q}) GROUP BY movies.id ORDER BY COUNT(*) DESC,popularity DESC,rating DESC LIMIT 3000''',genres).fetchall()
-        else: candidates=conn.execute('SELECT * FROM movies ORDER BY popularity DESC,rating DESC LIMIT 3000').fetchall()
-    candidates=[r for r in candidates if r['id'] not in excluded]
-    if not candidates: return []
-    docs=[document(m) for m in liked+candidates]
-    try:
-        matrix=TfidfVectorizer(stop_words='english',max_features=25000,ngram_range=(1,2),sublinear_tf=True).fit_transform(docs)
-        scores=np.asarray(cosine_similarity(matrix[len(liked):],matrix[:len(liked)]).mean(axis=1)).ravel()
-        return [candidates[i] for i in np.argsort(-scores,kind='stable')[:limit]]
-    except ValueError: return candidates[:limit]
+        excluded = {r[0] for r in conn.execute(
+            'SELECT movie_id FROM ratings WHERE user_id=? UNION SELECT movie_id FROM favorites WHERE user_id=?',
+            (uid, uid))}
+        seeds = [r[0] for r in conn.execute("""
+            SELECT id FROM movies WHERE id IN (
+              SELECT movie_id FROM ratings WHERE user_id=? AND rating>=4
+              UNION SELECT movie_id FROM favorites WHERE user_id=?)
+            ORDER BY id LIMIT 100""", (uid, uid))]
+        if not seeds:
+            popular = conn.execute("""SELECT * FROM movies
+                WHERE NOT EXISTS (SELECT 1 FROM ratings WHERE user_id=? AND movie_id=movies.id)
+                AND NOT EXISTS (SELECT 1 FROM favorites WHERE user_id=? AND movie_id=movies.id)
+                ORDER BY popularity DESC,rating DESC,id LIMIT ?""",(uid,uid,limit)).fetchall()
+            return popular, 0
+        # Include every seed even when the catalogue exceeds the memory budget.
+        marks = ','.join('?' for _ in seeds)
+        rows = conn.execute(f"""SELECT id,title,description,genre,director FROM movies
+            ORDER BY id IN ({marks}) DESC, popularity DESC, rating DESC, id LIMIT 20000""",seeds).fetchall()
+        # Stable feature ordering makes the cache reusable across accounts.
+        ordered = sorted(rows,key=lambda r:r[0])
+        index = {r[0]:i for i,r in enumerate(ordered)}
+        source = [index[i] for i in seeds]
+        features = _features(tuple(tuple(r)[1:] for r in ordered))
+        score = np.zeros(len(rows))
+        for weight, matrix in features:
+            # TF-IDF rows are L2-normalized. Dot products give cosine similarities.
+            profile = np.asarray(matrix[source].mean(axis=0)).ravel()
+            score += weight * (matrix @ profile)
+        candidates = [r[0] for r in rows if r[0] not in excluded]
+        candidates.sort(key=lambda i:-score[index[i]])
+        picks = candidates[:limit]
+        if len(picks)<limit and len(rows)==20000:
+            for r in conn.execute('SELECT id FROM movies ORDER BY popularity DESC,rating DESC,id'):
+                if r[0] not in excluded and r[0] not in index:
+                    picks.append(r[0])
+                    if len(picks)==limit:
+                        break
+        result=[]
+        for mid in picks:
+            item = dict(conn.execute('SELECT * FROM movies WHERE id=?',(mid,)).fetchone())
+            if mid in index and score[index[mid]]>0:
+                matches = np.zeros(len(source))
+                for weight, matrix in features:
+                    matches += weight * (matrix[source] @ matrix[index[mid]].T).toarray().ravel()
+                best = ordered[source[int(matches.argmax())]]
+                item['match_title'] = best[1]
+                item['match_id'] = best[0]
+            result.append(item)
+        return result,len(seeds)
+
+def recommend_for_user(uid,limit=24):
+    return recommendations(uid,limit)[0]
 
 def search_by_description(message,limit=20):
     words=[w for w in re.findall(r'[^\W_]+',message.lower()) if len(w)>2][:12]

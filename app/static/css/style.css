@@ -57,3 +57,24 @@ body:has(#cinema[open]){overflow:hidden}
 .headshot img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 30%}
 .billing details{margin-top:14px}
 #translate-film{margin-bottom:16px}
+
+.rec-reason{font-size:.76rem;line-height:1.45;color:var(--muted);margin-top:.85rem;padding-top:.7rem;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.rec-reason a{display:block;color:var(--text);font-size:.85rem;font-weight:600;margin-top:.25rem}
+.rec-reason a:hover,.rec-reason a:focus-visible{color:var(--accent);text-decoration:underline}
+.rec-count{display:inline-block;color:var(--accent);margin:.4rem 1rem .4rem 0}
+.rating-form .stars{display:flex;gap:0;min-width:0;margin:0;padding:0;border:0}
+.stars legend{color:var(--muted);font-size:.85rem}
+.rating-form .stars label{position:relative;display:grid;place-items:center;cursor:pointer;width:40px;min-width:0;height:44px;margin:0}
+.stars input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.stars span{color:var(--muted);font-size:29px;line-height:1;pointer-events:none}
+.stars input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.stars label:has(:checked) span,.stars label:has(~ label :checked) span{color:#ffbf40}
+@media(hover:hover){
+.stars:has(label:hover) label span{color:var(--muted)}
+.stars:has(label:hover) label:hover span,.stars:has(label:hover) label:has(~ label:hover) span{color:#ffbf40}
+}
+@media(prefers-reduced-motion:no-preference){
+.stars span{transition:transform .16s ease,color .16s ease}
+.stars label:hover span,.stars input:checked+span{transform:scale(1.16)}
+}
+.details-info{min-width:0;overflow-wrap:anywhere}.details-info button,.discussion-links a{white-space:normal;max-width:100%}

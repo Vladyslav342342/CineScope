@@ -317,3 +317,13 @@ more_cast|More cast members|Pozostała obsada|Weitere Besetzung|Інші акт�
 more_people|More|Więcej|Mehr|Ще""".splitlines():
     k,*v=line.split('|')
     STRINGS[k]=dict(zip(('en','pl','de','uk'),v))
+
+STRINGS.update({
+    'rec_start': dict(en='Popular titles',pl='Popularne tytuły',de='Beliebte Titel',uk='Популярні назви'),
+    'rec_tip': dict(en='Rate a title 4 or 5 stars or add it to favourites to get personal picks.',
+                    pl='Oceń film na 4 lub 5 gwiazdek albo dodaj go do ulubionych, aby otrzymać własne rekomendacje.',
+                    de='Vergib 4 oder 5 Sterne oder füge einen Titel zu deinen Favoriten hinzu, um persönliche Empfehlungen zu erhalten.',
+                    uk='Поставте 4 або 5 зірок чи додайте фільм до обраного, щоб отримати персональні рекомендації.'),
+    'rec_source': dict(en='Closest match in your list',pl='Najbardziej podobny tytuł z Twojej listy',de='Ähnlichster Titel deiner Liste',uk='Найближчий збіг із вашого списку'),
+    'rec_count': dict(en='Titles used',pl='Uwzględnione tytuły',de='Verwendete Titel',uk='Враховано назв')
+})

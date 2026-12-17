@@ -23,3 +23,13 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.env
+.env.*
+!.env.example
+.secret_key
+*.db
+*.db-*
+/new.csv
+/v8.csv
+!benchmark/results/v8.csv
+!benchmark/results/new.csv
