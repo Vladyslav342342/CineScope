@@ -1,0 +1,10 @@
+{% macro cards(movies,t,genre_label) %}
+<div class="movie-grid">
+{% for movie in movies %}
+{% set loc = localized(movie) %}
+<article class="movie-card"{% if loc.needs_fetch %} data-localization-url="{{url_for('main.movie_localization',movie_id=movie.id)}}"{% endif %}><a class="poster-wrap" href="{{url_for('main.movie_details',movie_id=movie.id)}}">
+{% if movie.poster_url %}<img class="poster" src="{{movie.poster_url}}" loading="lazy" decoding="async" alt="{{loc.title}}" data-localized-alt onerror="this.hidden=true;this.parentElement.classList.add('missing')">{% endif %}<div class="poster-placeholder" data-localized-title>{{loc.title}}</div>
+{% if movie.rating %}<span class="rating-badge">★ {{'%.1f'|format(movie.rating)}}</span>{% endif %}
+</a><div class="movie-content"><div class="meta">{{movie.year or '—'}} · {{t(movie.category)}}</div><h3><a href="{{url_for('main.movie_details',movie_id=movie.id)}}" data-localized-title>{{loc.title}}</a></h3><div class="tags">{% for genre in (movie.genre or '').split('|')[:2] if genre %}<a class="genre-link" href="{{url_for('main.index',category=(category if request.endpoint=='main.index' else movie.category),genre=genre,sort=sort|default('added'))}}#catalog">{{genre_label(genre)}}</a>{% endfor %}</div></div></article>
+{% else %}<p class="muted">{{t('empty')}}</p>{% endfor %}
+</div>{% endmacro %}

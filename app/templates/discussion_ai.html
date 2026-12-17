@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="discussion-shell">
+  <a class="muted" href="{{url_for('main.movie_details',movie_id=movie.id)}}">← {{t('back_title')}}</a>
+  {% set loc=localized(movie) %}<div class="discussion-header"{% if loc.needs_fetch %} data-localization-url="{{url_for('main.movie_localization',movie_id=movie.id)}}"{% endif %}>
+    {% if movie.poster_url %}<img src="{{movie.poster_url}}" alt="{{loc.title}}" data-localized-alt onerror="this.hidden=true">{% endif %}
+    <div><p class="kicker">Gemini</p><h1>{{t('discuss_ai')}}</h1><h2><span data-localized-title>{{loc.title}}</span> {% if movie.year %} · {{movie.year}}{% endif %}</h2><p>{{t('ai_discuss_text')}}</p></div>
+  </div>
+  <div class="discussion-toolbar">
+    <div class="category-tabs"><a class="tab {{'selected' if not spoilers}}" href="{{url_for('discussion.ai_discussion',movie_id=movie.id,spoilers=0)}}">{{t('spoilers_off')}}</a><a class="tab {{'selected' if spoilers}}" href="{{url_for('discussion.ai_discussion',movie_id=movie.id,spoilers=1)}}">{{t('spoilers_on')}}</a></div>
+    {% if messages %}<form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="spoilers" value="{{spoilers}}"><button class="ghost" name="action" value="clear">{{t('clear_chat')}}</button></form>{% endif %}
+  </div>
+  <div class="message-stack" id="ai-history">
+    {% for m in messages %}<article class="message {{'own-message' if m.role=='user'}}"><strong>{{t('you') if m.role=='user' else 'Gemini'}}</strong><div class="message-body">{{m.body}}</div></article>{% endfor %}
+    {% if not messages %}<div class="muted">{{t('ai_prompt')}}</div>{% endif %}
+  </div>
+  {% if error %}<p role="alert" class="notice">{{t('ai_error' if error=='ai_key_missing' else error)}}</p>{% endif %}
+  <form method="post" class="discussion-form"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="spoilers" value="{{spoilers}}"><textarea name="message" rows="3" maxlength="1500" placeholder="{{t('ai_prompt')}}" required aria-label="{{t('ai_prompt')}}">{{draft}}</textarea><div><small class="muted">{{t('ai_disclaimer')}}</small><button class="button" type="submit">{{t('send_message')}}</button></div></form>
+  <a class="ghost" href="{{url_for('discussion.community',movie_id=movie.id)}}">{{t('community')}}</a>
+</section>
+{% endblock %}

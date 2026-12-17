@@ -1,0 +1,28 @@
+{% macro actor_card(person) %}
+<div class="performer">
+  <div class="headshot"><span>{{person.name[0]|upper}}</span>
+  {% if person.photo %}<img loading="lazy" src="{{person.photo}}" alt="" onerror="this.remove()">{% endif %}</div>
+  <div><strong>{{person.name}}</strong>{% if person.role %}<small>{{person.role}}</small>{% endif %}</div>
+</div>
+{% endmacro %}
+{% set team=facts.get('people',{}) %}
+{% set legacy=movie.director and movie.director|lower not in ['unknown','n/a','-','none'] %}
+{% if team or legacy or facts.budget or facts.revenue %}
+<dl class="crew">
+{% for key in ['directed','creators','written','produced','executive'] %}
+{% set names=team.get(key,[]) %}
+{% if names %}<div><dt>{{t(key)}}</dt><dd>{{names[:4]|join(', ')}}
+{% if names|length>4 %}<details><summary>{{t('more_people')}} (+{{names|length-4}})</summary>{{names[4:]|join(', ')}}</details>{% endif %}</dd></div>
+{% elif key=='directed' and legacy and not team.get('creators') %}<div><dt>{{t('director' if movie.media_type=='tv' else 'directed')}}</dt><dd>{{movie.director}}</dd></div>{% endif %}
+{% endfor %}
+{% for key in ['budget','revenue'] if facts.get(key) %}<div><dt>{{t(key)}}</dt><dd>{{facts[key]}}</dd></div>{% endfor %}
+</dl>
+{% endif %}
+{% if facts.cast %}
+<section class="billing"><h2>{{t('cast')}}</h2>
+<div class="performers">{% for person in facts.cast[:6] %}{{actor_card(person)}}{% endfor %}</div>
+{% if facts.cast|length>6 %}<details><summary>{{t('more_cast')}} (+{{facts.cast|length-6}})</summary>
+<div class="performers">{% for person in facts.cast[6:] %}{{actor_card(person)}}{% endfor %}</div></details>{% endif %}
+</section>
+{% endif %}
+{% if facts.premiere %}<template id="full-date">{{t('aired' if movie.media_type=='tv' else 'released')}} · {{facts.premiere}}</template>{% endif %}

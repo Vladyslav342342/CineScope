@@ -1,0 +1,22 @@
+<dialog id="cinema" aria-labelledby="cinema-title">
+  <header><strong id="cinema-title"></strong><button class="ghost" id="cinema-close" aria-label="{{t('close')}}">✕</button></header>
+  <div id="trailer-view" hidden><div id="yt-frame"></div><a href="{{trailer}}" target="_blank" rel="noopener">{{t('external')}} ↗</a></div>
+  <div id="film-view" hidden>
+    <video id="film" playsinline controls preload="metadata" hidden></video>
+    <p id="film-error" role="alert" hidden>{{t('error_media')}}</p>
+    <div id="film-tools" hidden>
+      <label>{{t('audio')}}<select id="sound"></select></label>
+      <label>{{t('quality')}}<select id="quality"></select></label>
+      <label>{{t('captions')}}<select id="captions"></select></label>
+      <label>{{t('speed')}}<select id="speed">{% for rate in [0.5,0.75,1,1.25,1.5,1.75,2] %}<option value="{{rate}}" {{'selected' if rate==1}}>{{rate}}×</option>{% endfor %}</select></label>
+    </div>
+    <div class="file-tools"><p>{{t('local_hint')}}</p>
+      <button class="button" id="pick">{{t('choose_files')}}</button>
+      <input id="videos" type="file" accept=".mp4,.webm,.vtt" multiple hidden>
+      <button class="ghost" id="demo">{{t('demo')}} · Last Orbit</button>
+    </div>
+  </div>
+  <div id="where-view" hidden><div id="platforms" aria-live="polite"></div><small>JustWatch · TMDB</small></div>
+</dialog>
+<script id="cinema-data" type="application/json">{{dict(yt=yt,lookup=url_for('player.trailer',mid=movie.id),media=media,lang=prefs.lang,providers=url_for('player.providers',mid=movie.id),demo=url_for('static',filename='demo/'),labels=dict(noTrailer=t('no_trailer'),failed=t('failed'),added=t('liked'),removed=t('unliked'),original=t('original'),off=t('off'),flatrate=t('flatrate'),free=t('free'),ads=t('ads'),buy=t('buy'),rent=t('rent'),empty=t('unknown_stream'),demo=t('demo'),trailer=t('trailer'),where=t('where')))|tojson}}</script>
+<script defer src="{{url_for('static',filename='js/player.js')}}"></script>

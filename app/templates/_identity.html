@@ -1,0 +1,24 @@
+<section id="banner">
+<img id="backdrop" alt="" {% if design.cover %}src="{{url_for('identity.image',kind='cover')}}"{% else %}hidden{% endif %}>
+<div id="ring" data-frame="{{design.frame}}"><div><span>{{user.username[0]|upper}}</span>
+<img id="face" alt="" {% if design.portrait %}src="{{url_for('identity.image',kind='portrait')}}"{% else %}hidden{% endif %}></div></div>
+<h1>{{user.username}}</h1>
+<button id="edit" aria-expanded="false" aria-controls="designer" class="ghost">✎ {{t('customise')}}</button>
+</section>
+<form hidden id="designer" action="{{url_for('identity.design')}}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{csrf}}">
+<div class="upload-row">
+{% for name in ['portrait','cover'] %}
+<div><label>{{t(name)}}<input type="file" name="{{name}}" accept="image/png,image/jpeg,image/webp"></label>
+<label><input type="checkbox" name="clear_{{name}}"> {{t('clear_pic')}}</label></div>
+{% endfor %}
+</div>
+<p>{{t('bad_pic')}}</p>
+<fieldset><legend>{{t('frame')}}</legend>
+{% for f in ['orbit','gold','ice','plain'] %}
+<label><input type="radio" name="frame" value="{{f}}" {{'checked' if design.frame==f}}><i data-frame="{{f}}"></i>{{t(f)}}</label>
+{% endfor %}
+</fieldset>
+<button class="button">{{t('save')}}</button> <button type="reset" class="ghost">{{t('cancel')}}</button>
+</form>
+<script defer src="{{url_for('static',filename='js/identity.js')}}"></script>

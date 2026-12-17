@@ -1,47 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% from '_cards.html' import cards with context %}
 {% block content %}
-<section class="hero">
-  <div class="hero-content">
-    
-    <h1>Inteligentne rekomendacje filmów</h1>
-    <p>Przeglądaj katalog, oceniaj filmy i otrzymuj spersonalizowane propozycje na podstawie preferencji użytkownika.</p>
-    <div class="hero-actions">
-      <a href="{{ url_for('recommendations.recommendations') }}" class="btn primary">Zobacz rekomendacje</a>
-      <a href="#catalog" class="btn secondary">Przeglądaj katalog</a>
-    </div>
-  </div>
+<section class="hero"><div><p class="kicker">CINESCOPE</p><h1>{{t('hero')}}</h1><p>{{t('hero_text')}}</p><a class="button" href="#catalog">{{t('catalog')}} ↓</a></div><div class="hero-stat"><strong>{{counts.values()|sum}}</strong><span>{{t('all')}}</span></div></section>
+<section id="catalog">
+<div class="category-tabs">{% for c in ['movie','all','tv','animation','anime'] %}<a class="tab {{'selected' if category==c}}" href="{{url_for('main.index',category=c,sort=sort)}}#catalog">{{t(c)}} <span>{{counts.values()|sum if c=='all' else counts.get(c,0)}}</span></a>{% endfor %}</div>
+<form class="filter-panel" method="get" action="{{url_for('main.index')}}#catalog"><input type="hidden" name="category" value="{{category}}"><label class="search-field">{{t('search')}}<input name="search" value="{{search}}" placeholder="{{t('search')}}"> </label><label>{{t('genre')}}<select name="genre" onchange="this.form.requestSubmit()"><option value="">{{t('any_genre')}}</option>{% for item in genres %}<option value="{{item}}" {{'selected' if genre==item}}>{{genre_label(item)}}</option>{% endfor %}</select></label><label>{{t('year')}}<select name="year" onchange="this.form.requestSubmit()"><option value="">{{t('any_year')}}</option>{% for item in years %}<option value="{{item}}" {{'selected' if year==item}}>{{item}}</option>{% endfor %}</select></label><label>{{t('sort')}}<select name="sort" onchange="this.form.requestSubmit()">{% for key in ['added','popular','top','latest','alphabet'] %}<option value="{{key}}" {{'selected' if sort==key}}>{{t(key)}}</option>{% endfor %}</select></label><button class="button">{{t('apply')}}</button><a class="ghost" href="{{url_for('main.index',category=category)}}#catalog">{{t('reset')}}</a></form>
+<div class="section-head"><h2>{{t(category)}}</h2><span>{{total}} {{t('results')}}</span></div>
+{{cards(movies,t,genre_label)}}
+{% if pages>1 %}<div class="pagination">{% if page>1 %}<a class="ghost" href="{{url_for('main.index',category=category,search=search,genre=genre,year=year,sort=sort,page=page-1)}}#catalog">← {{t('previous')}}</a>{% endif %}<span>{{page}} / {{pages}}</span>{% if page<pages %}<a class="ghost" href="{{url_for('main.index',category=category,search=search,genre=genre,year=year,sort=sort,page=page+1)}}#catalog">{{t('next')}} →</a>{% endif %}</div>{% endif %}
 </section>
-
-<form class="filter-panel" method="get" id="catalog">
-    <input name="search" placeholder="Szukaj filmu, opisu lub reżysera..." value="{{ search or '' }}">
-    <select name="genre">
-        <option value="">Wszystkie gatunki</option>
-        {% for genre in genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}
-    </select>
-    <button>Filtruj</button>
-</form>
-<div class="catalog-head"><h2>Katalog filmów</h2><p>{{ total }} filmów w bazie</p></div>
-<div class="movie-grid">
-{% for movie in movies %}
-  <article class="movie-card">
-    <a href="{{ url_for('main.movie_details', movie_id=movie.id) }}" class="poster" style="background-image:url('{{ movie.poster_url }}')">
-      <span class="rating-badge">⭐ {{ movie.rating }}</span>
-    </a>
-    <div class="movie-content">
-      <div class="meta"><span>{{ movie.year }}</span><span>{{ movie.runtime }} min</span></div>
-      <h3>{{ movie.title }}</h3>
-      <p>{{ movie.description[:105] }}...</p>
-      <div class="tags">{% for g in movie.genre.split('|')[:3] %}<span>{{ g }}</span>{% endfor %}</div>
-      <a class="details-btn" href="{{ url_for('main.movie_details', movie_id=movie.id) }}">Szczegóły</a>
-    </div>
-  </article>
-{% endfor %}
-</div>
-{% if pages > 1 %}
-<div class="pagination">
-  {% if page > 1 %}<a href="?search={{search}}&genre={{selected_genre}}&page={{page-1}}">← Poprzednia</a>{% endif %}
-  <span>Strona {{ page }} / {{ pages }}</span>
-  {% if page < pages %}<a href="?search={{search}}&genre={{selected_genre}}&page={{page+1}}">Następna →</a>{% endif %}
-</div>
-{% endif %}
 {% endblock %}

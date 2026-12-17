@@ -1,0 +1,31 @@
+#banner,.lost{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius);background:#101132 url('../night.webp') center/cover;color:white}
+#banner{min-height:clamp(245px,24vw,355px);display:flex;align-items:center;gap:26px;padding:clamp(20px,4vw,65px)}
+#banner:after,#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#banner:after{content:'';background:linear-gradient(100deg,#060618e6,#08091c85 43%,transparent 80%);z-index:-1}
+#banner h1{margin:0;font-size:clamp(26px,4vw,48px);overflow-wrap:anywhere;letter-spacing:-.03em;text-shadow:0 2px 15px #000}
+#edit{position:absolute;right:18px;top:18px;background:#0d0e25bb;backdrop-filter:blur(8px);color:white;border-color:#fff4}
+[data-frame=orbit]{--ring:conic-gradient(#67eaff,#6240ff,#ff88ec,#8d5eff,#67eaff)}
+[data-frame=gold]{--ring:linear-gradient(135deg,#fc7463,#fff7ad,#fa8339,#ffe398)}
+[data-frame=ice]{--ring:linear-gradient(130deg,#268dff,#fff 25%,#3adbed 48%,#eef 62%,#457afd)}
+[data-frame=plain]{--ring:transparent}
+#ring{width:128px;flex:none;aspect-ratio:1;padding:5px;border-radius:30%;position:relative;background:var(--ring)}
+#ring:not([data-frame=plain]):after{content:'✦';position:absolute;top:-21px;right:0;font-size:38px;text-shadow:0 0 15px white}
+#ring>div{background:linear-gradient(155deg,#815bea,#241751);display:grid;place-items:center;position:absolute;inset:5px;border:3px solid #101126;border-radius:29%;font-weight:800;font-size:55px;overflow:hidden}
+#ring[data-frame=plain]>div{border:0}
+#face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#designer{border:1px solid var(--border);border-radius:var(--radius);padding:24px;background:var(--panel);margin-top:12px}
+.upload-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}
+.upload-row>div{min-width:0}
+#designer input[type=file]{width:100%;display:block;margin:10px 0;color:var(--muted)}
+#designer input::file-selector-button{background:var(--soft);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;cursor:pointer}
+#designer fieldset{margin:18px 0;padding:0;min-width:0;border:0}
+#designer fieldset label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px;margin:6px 6px 0 0;cursor:pointer}
+#designer fieldset label:has(:checked){border-color:var(--accent)}
+#designer i{width:22px;height:22px;background:var(--ring);border-radius:7px;box-shadow:inset 0 0 0 1px #9995}
+#designer input{accent-color:var(--accent)}
+#designer p{margin:12px 0;font-size:13px}
+.lost{text-align:center;padding:clamp(70px,12vh,160px) 18px;background-image:linear-gradient(#05032158,#06051fa6),url('../night.webp')}
+.lost strong{font-size:clamp(92px,17vw,205px);line-height:1;letter-spacing:-.07em;background:linear-gradient(white,#c8afff);background-clip:text;color:transparent}
+.lost h1{margin:14px auto 28px;font-size:clamp(24px,4vw,42px);max-width:680px}
+.lost p{color:white}
+@media(max-width:620px){#banner{flex-direction:column;justify-content:center;gap:12px;padding-top:74px;text-align:center}#ring{width:100px}#designer{padding:14px}#designer button{white-space:normal;margin-top:8px}}

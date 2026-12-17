@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="discussion-shell">
+  <a class="muted" href="{{url_for('main.movie_details',movie_id=movie.id)}}">← {{t('back_title')}}</a>
+  {% set loc=localized(movie) %}<div class="discussion-header"{% if loc.needs_fetch %} data-localization-url="{{url_for('main.movie_localization',movie_id=movie.id)}}"{% endif %}>
+    {% if movie.poster_url %}<img src="{{movie.poster_url}}" alt="{{loc.title}}" data-localized-alt onerror="this.hidden=true">{% endif %}
+    <div><h1>{{t('community')}}</h1><h2><span data-localized-title>{{loc.title}}</span> {% if movie.year %} · {{movie.year}}{% endif %}</h2><p>{{t('community_intro')}}</p></div>
+  </div>
+  <div class="discussion-toolbar"><div class="muted" id="message-count">{{messages|length}}</div><button class="ghost" type="button" id="refresh-room">{{t('refresh')}}</button></div>
+  <div class="message-stack" id="room-messages" aria-live="polite">
+    {% for m in messages %}
+      <article class="message {{'own-message' if m.own}}" data-id="{{m.id}}">
+        <div class="message-meta"><strong>{{m.username}}</strong><time>{{m.created_at}} UTC</time></div>
+        {% if m.spoilers %}<details><summary>{{t('spoiler_warning')}}</summary><div class="message-body">{{m.body}}</div></details>{% else %}<div class="message-body">{{m.body}}</div>{% endif %}
+        {% if m.own or not m.reported %}<form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="message_id" value="{{m.id}}"><button class="message-action" name="action" value="{{'delete' if m.own else 'report'}}">{{t('delete_message' if m.own else 'report')}}</button></form>{% else %}<small class="muted">{{t('reported')}}</small>{% endif %}
+      </article>
+    {% else %}<div class="muted">{{t('community_empty')}}</div>{% endfor %}
+  </div>
+  <form class="discussion-form" method="post"><input type="hidden" name="csrf" value="{{csrf}}"><textarea name="message" rows="3" maxlength="1000" required placeholder="{{t('community_placeholder')}}" aria-label="{{t('community_placeholder')}}"></textarea><div><label class="spoiler-checkbox"><input type="checkbox" name="spoilers" value="1">{{t('mark_spoiler')}}</label><button class="button" name="action" value="send">{{t('send_message')}}</button></div></form>
+  <a class="ghost" href="{{url_for('discussion.ai_discussion',movie_id=movie.id)}}">{{t('discuss_ai')}}</a>
+</section>
+<script>
+(() => {
+  const box=document.getElementById('room-messages');
+  const endpoint={{url_for('discussion.community_messages',movie_id=movie.id)|tojson}};
+  const csrf={{csrf|tojson}};
+  const labels={{ {'empty':t('community_empty'),'spoiler':t('spoiler_warning'),'delete':t('delete_message'),'report':t('report'),'reported':t('reported')}|tojson }};
+  let snapshot=JSON.stringify({{messages|tojson}});
+  let busy=false;
+  const make=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;};
+  const hidden=(name,value)=>{const i=make('input');i.type='hidden';i.name=name;i.value=value;return i;};
+  async function refresh(){
+    if(busy)return;busy=true;
+    try{
+      const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});
+      if(!response.ok)return;
+      const rows=await response.json();
+      const next=JSON.stringify(rows);
+      if(next===snapshot)return;
+      snapshot=next;
+      const expanded=new Set([...box.querySelectorAll('details[open]')].map(e=>e.closest('article').dataset.id));
+      const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+      box.replaceChildren();
+      document.getElementById('message-count').textContent=rows.length;
+      if(!rows.length)box.append(make('div','muted',labels.empty));
+      for(const row of rows){
+        const article=make('article','message'+(row.own?' own-message':''));
+        article.dataset.id=row.id;
+        const meta=make('div','message-meta');
+        meta.append(make('strong','',row.username),make('time','',row.created_at+' UTC'));article.append(meta);
+        const body=make('div','message-body',row.body);
+        if(row.spoilers){const detail=make('details');detail.open=expanded.has(String(row.id));detail.append(make('summary','',labels.spoiler),body);article.append(detail);}
+        else article.append(body);
+        if(row.own||!row.reported){
+          const form=make('form');form.method='post';
+          const button=make('button','message-action',row.own?labels.delete:labels.report);
+          button.name='action';button.value=row.own?'delete':'report';
+          form.append(hidden('csrf',csrf),hidden('message_id',row.id),button);article.append(form);
+        }else article.append(make('small','muted',labels.reported));
+        box.append(article);
+      }
+      if(nearBottom)box.scrollTop=box.scrollHeight;
+    }catch(error){/* Keep last successfully loaded messages when offline. */}
+    finally{busy=false;}
+  }
+  box.scrollTop=box.scrollHeight;
+  document.getElementById('refresh-room').addEventListener('click',refresh);
+  setInterval(refresh,4000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="lost"><strong>{{code}}</strong><h1>{{t(key)}}</h1>
+{% if code==413 %}<p>{{t('bad_pic')}}</p>{% endif %}
+<a class="button" href="{{url_for('main.index')}}">← {{t('home_link')}}</a></section>
+{% endblock %}
